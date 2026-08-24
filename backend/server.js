@@ -3,8 +3,7 @@ import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import helmetMiddleware from './middleware/helmet.js';
 import corsMiddleware from './middleware/cors.js';
-import rateLimiterMiddleware from './middleware/rateLimiter.js';
-import errorHandlerMiddleware from './utils/error.js';
+import rateLimiterMiddleware from './middleware/ratelimiter.js';
 import loggerMiddleware from './middleware/logger.js';
 import errorHandler from './middleware/error.js';
 import logger from './config/logger.js';
@@ -28,7 +27,7 @@ app.use(express.json()); // To parse JSON bodies
 app.use(helmetMiddleware());
 app.use(corsMiddleware());
 app.use(rateLimiterMiddleware());
-app.use(errorHandler); // Error handling middleware for async errors
+app.use(loggerMiddleware);
 
 // Setup Swagger for API documentation
 setupSwagger(app);
@@ -39,8 +38,7 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/analytics', analyticsRoutes);
 
 // Error handling middleware
-app.use(errorHandlerMiddleware);
-app.use(loggerMiddleware);
+app.use(errorHandler);
 
 // Start the server
 const PORT = process.env.PORT || 5000;

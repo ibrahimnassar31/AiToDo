@@ -1,0 +1,34 @@
+services:
+  mongo:
+    image: mongo:7
+    network_mode: host
+    command: mongod --bind_ip 127.0.0.1
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+    volumes:
+      - mongo-data:/data/db
+
+  api:
+    image: node:22-bookworm
+    working_dir: /workspace/backend
+    network_mode: host
+    volumes:
+      - .:/workspace
+      - backend-node-modules:/workspace/backend/node_modules
+    environment:
+      IS_ALLOY: ${IS_ALLOY:-true}
+      JWT_SECRET: alloy-local-development-secret
+      MONGODB_URI: mongodb://127.0.0.1:27017/aitodo
+      NODE_ENV: development
+      PORT: 5000
+    depends_on:
+      mongo:
+        condition: service_healthy
+    command: bash -lc "npm ci && npm run dev"
+
+volumes:
+  backend-node-modules:
+  mongo-data:
